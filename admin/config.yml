@@ -1,0 +1,123 @@
+# Редактор журнала СрубМастер (Sveltia CMS)
+# Вход кнопкой «Sign in with Token», ключ доступа GitHub с правом Contents на этот репозиторий.
+# Запись сохраняется файлом в src/posts, фото в img/journal. После сохранения GitHub Actions
+# собирает сайт (src/build_v2.py) и выкладывает его, это 2 или 3 минуты.
+
+backend:
+  name: github
+  repo: permkvadrat59-star/srubmaster-prototype
+  branch: main
+  commit_messages:
+    create: "Журнал, новая запись {{slug}}"
+    update: "Журнал, правка {{slug}}"
+    delete: "Журнал, удалена запись {{slug}}"
+    uploadMedia: "Журнал, фото {{path}}"
+    deleteMedia: "Журнал, удалено фото {{path}}"
+
+site_url: https://permkvadrat59-star.github.io/srubmaster-prototype/
+display_url: https://permkvadrat59-star.github.io/srubmaster-prototype/
+media_folder: img/journal
+public_folder: /img/journal
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: "-"
+
+collections:
+  - name: posts
+    label: Журнал
+    label_singular: запись
+    description: Статьи, новости цеха и отчеты с объектов. После сохранения сайт обновится сам через 2 или 3 минуты.
+    folder: src/posts
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    slug: "{{fields.slug}}"
+    identifier_field: title
+    summary: "{{title}}"
+    sortable_fields: [date, title]
+    preview_path: "zhurnal/{{fields.slug}}.html"
+    fields:
+      - label: Заголовок
+        name: title
+        widget: string
+        hint: Так, как человек спросил бы в поиске. Например «Какой фундамент нужен под сруб бани»
+      - label: Адрес страницы
+        name: slug
+        widget: string
+        pattern: ["^[a-z0-9-]+$", "Только латинские буквы, цифры и дефис"]
+        hint: Латиницей через дефис, например fundament-pod-srub-bani. После публикации лучше не менять
+      - label: Дата
+        name: date
+        widget: datetime
+        format: YYYY-MM-DD
+        date_format: DD.MM.YYYY
+        time_format: false
+      - label: Тип записи
+        name: type
+        widget: select
+        default: article
+        options:
+          - { label: Статья, value: article }
+          - { label: Новость цеха, value: production }
+          - { label: Отчет с объекта, value: object }
+      - label: Фото обложки
+        name: cover_image
+        widget: image
+        required: false
+        hint: Лучше горизонтальное. Сайт сам сожмет фото. Если фото нет, на обложке будет рисунок ниже
+      - label: Рисунок, если нет фото
+        name: cover_draw
+        widget: select
+        required: false
+        default: wall
+        options:
+          - { label: Стенка бруса, value: wall }
+          - { label: План сруба, value: plans }
+          - { label: Срез бревна, value: rings }
+          - { label: Разрез дома под ключ, value: turnkey }
+          - { label: Пачка пиломатериала, value: wood }
+      - label: Кнопка расчета ведет на
+        name: calc
+        widget: select
+        default: house
+        options:
+          - { label: Дом из сруба, value: house }
+          - { label: Баня, value: banya }
+          - { label: Профилированный брус, value: brus }
+          - { label: Пиломатериал, value: wood }
+          - { label: Стройка под ключ, value: turnkey }
+      - label: Описание для поиска
+        name: description
+        widget: text
+        hint: 120–160 знаков. Яндекс показывает его в выдаче под заголовком
+      - label: Подзаголовок
+        name: lead
+        widget: text
+        required: false
+        hint: Одно или два предложения под заголовком на странице записи
+      - label: Текст
+        name: body
+        widget: markdown
+        hint: Разделы делайте «Заголовком 2», они попадут в оглавление. Блок расчета ставится строкой [[cta]] отдельным абзацем, если его нет, он встанет сам перед последним разделом
+      - label: Главная запись журнала
+        name: featured
+        widget: boolean
+        required: false
+        default: false
+      - label: Черновик, не показывать на сайте
+        name: draft
+        widget: boolean
+        required: false
+        default: false
+      - label: Пример, закрыть от поиска
+        name: example
+        widget: boolean
+        required: false
+        default: false
+      - label: Заметка к прототипу
+        name: note
+        widget: string
+        required: false
