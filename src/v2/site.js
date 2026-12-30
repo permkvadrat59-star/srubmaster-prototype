@@ -253,6 +253,31 @@ $$('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
 
 /* заметки к прототипу */
 var built=false;
+/* карта в контактах. Библиотека грузится, когда блок подходит к экрану, до этого стоит кнопка на Яндекс Карты */
+var mbox=$('#map-box');
+if(mbox){
+  var mtile=mbox.parentNode, mstarted=false;
+  var mload=function(){
+    if(mstarted)return;mstarted=true;
+    var l=document.createElement('link');l.rel='stylesheet';l.href=SM.root+'vendor/leaflet.css';document.head.appendChild(l);
+    var s=document.createElement('script');s.src=SM.root+'vendor/leaflet.js';s.onload=minit;document.head.appendChild(s);
+  };
+  var minit=function(){
+    var L=window.L;if(!L)return;
+    var lat=+mbox.dataset.lat, lon=+mbox.dataset.lon, z=+mbox.dataset.z||14, logo=$('.hdr .brand svg');
+    var map=L.map(mbox,{scrollWheelZoom:false,dragging:!L.Browser.mobile,keyboard:true}).setView([lat,lon],z);
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>'}).addTo(map);
+    L.marker([lat,lon],{interactive:false,keyboard:false,icon:L.divIcon({className:'mk',iconSize:[48,48],iconAnchor:[24,58],
+      html:'<span class="mk-pin">'+(logo?logo.outerHTML:'')+'</span><span class="mk-l">СрубМастер<small>производство</small></span>'})}).addTo(map);
+    map.panBy([Math.min(90,mbox.clientWidth*.14),0],{animate:false});
+    map.once('zoomstart dragstart',function(){goal('map_use')});
+    mtile.classList.add('is-map');SM.map=map;
+  };
+  if('IntersectionObserver' in window){var mio=new IntersectionObserver(function(es){if(es[0].isIntersecting){mio.disconnect();mload()}},{rootMargin:'600px 0px'});mio.observe(mbox)}
+  else mload();
+}
+
 function buildNotes(){
   if(built)return;built=true;var n=0, list=$('#nt-list');
   $$('[data-note]').forEach(function(el){

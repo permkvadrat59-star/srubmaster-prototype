@@ -15,7 +15,7 @@ from build import wall_svg, wood_svg, turnkey_svg, rings_svg, nb, STOP  # noqa: 
 
 SRC = os.path.join(HERE, 'v2')
 POSTS_DIR = os.path.join(HERE, 'posts')
-OUT = os.path.join(ROOT, 'Сайт_вер 2_от 29_12_26')
+OUT = os.path.join(ROOT, 'Сайт_вер 2_от 30_12_26')
 DOMAIN = 'https://srubmaster.example'  # заменить на настоящий домен перед запуском
 DEPLOY = '--deploy' in sys.argv
 if '--out' in sys.argv: OUT = os.path.abspath(sys.argv[sys.argv.index('--out') + 1])
@@ -298,11 +298,14 @@ ORG = {'@type': 'HomeAndConstructionBusiness', '@id': ORG_ID, 'name': 'Сруб�
        'description': 'Срубы домов и бань, профилированный брус и пиломатериал от производителя. Доставка и сборка своими бригадами.',
        'telephone': '+7 912 061-42-00', 'email': 'srubmasterperm@mail.ru', 'image': DOMAIN + '/img/og.jpg',
        'logo': DOMAIN + '/favicon.svg', 'areaServed': ['Пермский край', 'Свердловская область'],
-       'address': {'@type': 'PostalAddress', 'addressRegion': 'Пермский край', 'addressCountry': 'RU'},
+       'address': {'@type': 'PostalAddress', 'streetAddress': 'ул. Клубная, 30а', 'addressLocality': 'д. Касимово',
+                   'addressRegion': 'Пермский край', 'postalCode': '614532', 'addressCountry': 'RU'},
+       'geo': {'@type': 'GeoCoordinates', 'latitude': 57.816741, 'longitude': 56.2415},
+       'hasMap': 'https://yandex.ru/maps/org/srubmaster/166532786540/',
        'openingHoursSpecification': [
            {'@type': 'OpeningHoursSpecification', 'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], 'opens': '09:00', 'closes': '18:00'},
            {'@type': 'OpeningHoursSpecification', 'dayOfWeek': 'Saturday', 'opens': '10:00', 'closes': '14:00'}],
-       'sameAs': [VK]}
+       'sameAs': [VK, 'https://yandex.ru/maps/org/srubmaster/166532786540/']}
 
 
 def ld(*nodes):
@@ -424,7 +427,7 @@ def journal():
     tiles = [card(FEATURED, root, 'jc-big', 'h2'), sub] + [card(p, root, hx='h2') for p in POSTS if p is not FEATURED] + [calc]
     main = f'''<section class="wrap sec-top" aria-labelledby="jh">
   <nav class="crumbs" aria-label="Навигационная цепочка"><a href="{root}index.html">Главная</a><i>/</i><span aria-current="page">Журнал</span></nav>
-  <div class="sec-head" data-note="Журнал отвечает на поисковые вопросы о срубах и банях. Каждая статья ведет в расчет с нужным вариантом, заявка приходит в Битрикс с пометкой, с какой страницы пришел человек|Записи пишутся в редакторе на странице admin. После сохранения сайт обновляется сам через 2 или 3 минуты">
+  <div class="sec-head" data-note="Журнал отвечает на поисковые вопросы о срубах и банях. Каждая статья ведет в расчет с нужным вариантом, заявка приходит в Битрикс с пометкой, с какой страницы пришел человек|Новые статьи добавляем по плану тем из поисковых запросов">
     <div><p class="kick"><b>{len(POSTS):02d}</b>{plural(len(POSTS), ("запись", "записи", "записей"))}</p><h1 class="page-h" id="jh">Журнал <span>мастерской</span></h1></div>
     <p>Пишем о срубах, банях и брусе. Рассказываем, как работает цех, и показываем объекты, которые строим.</p>
   </div>
@@ -542,6 +545,9 @@ if __name__ == '__main__':
     css, js = read(SRC, 'site.css'), read(SRC, 'site.js')
     write('site.css', css); write('site.js', js)
     write('sitemap.xml', sitemap()); write('rss.xml', rss()); write('robots.txt', robots()); write('favicon.svg', FAVICON)
+    os.makedirs(os.path.join(OUT, 'vendor'), exist_ok=True)
+    for f in os.listdir(os.path.join(SRC, 'vendor')):
+        shutil.copy2(os.path.join(SRC, 'vendor', f), os.path.join(OUT, 'vendor', f))
     for d in ('img', 'fonts'):
         os.makedirs(os.path.join(OUT, d), exist_ok=True)
         for f in os.listdir(os.path.join(ROOT, d)):

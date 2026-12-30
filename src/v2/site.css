@@ -352,6 +352,33 @@ body.notes .q-json:not(:empty){display:block}
 .k2 .arr,.k3 .arr,.k4 .arr{position:absolute;top:clamp(18px,1.8vw,24px);right:clamp(18px,1.8vw,24px);width:42px;height:42px}
 
 /* подвал */
+/* адрес и карта */
+.trip-adr{align-self:flex-start;margin:12px 0 18px;font:700 15px/1.35 var(--body);text-decoration:underline dashed 1px;text-underline-offset:4px}
+.trip-adr:hover{text-decoration-style:solid}
+.k6{grid-column:1/6;min-height:430px}
+.k6 .adr{margin:auto 0 0}
+.k6 .tx{margin-top:12px}
+.k6-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.k7{grid-column:6/13;min-height:430px;padding:0;background-color:var(--sand);background-image:linear-gradient(rgba(26,29,24,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(26,29,24,.06) 1px,transparent 1px);background-size:34px 34px}
+.map-box{position:absolute;inset:0;z-index:0}
+.map-fb{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%)}
+.map-fb:active{transform:translate(-50%,-50%) scale(.98)}
+.k7.is-map .map-fb{display:none}
+.k7 .leaflet-container{background:var(--sand);font:500 12px/1.4 var(--body);border-radius:inherit}
+.k7 .leaflet-tile-pane{filter:saturate(.5) sepia(.14) contrast(.97)}
+.k7 .leaflet-bar{border:0;border-radius:14px;overflow:hidden;box-shadow:0 4px 16px rgba(26,29,24,.16)}
+.k7 .leaflet-bar a{width:42px;height:42px;line-height:42px;font:500 22px/42px var(--body);color:var(--ink);background:var(--tile);border-bottom:1px solid var(--line)}
+.k7 .leaflet-bar a:last-child{border-bottom:0}
+.k7 .leaflet-bar a:hover{background:var(--honey);color:var(--ink)}
+.k7 .leaflet-top.leaflet-left{top:8px;left:8px}
+.k7 .leaflet-control-attribution{font-size:12px;line-height:1.5;padding:2px 10px;border-radius:10px 0 0 0;background:rgba(248,246,240,.88);color:var(--ink-soft)}
+.k7 .leaflet-control-attribution a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.mk{background:none;border:0}
+.mk-pin{position:absolute;left:0;top:0;width:48px;height:48px;display:grid;place-items:center;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--forest);box-shadow:0 6px 18px rgba(26,29,24,.35)}
+.mk-pin svg{width:27px;height:25px;transform:rotate(45deg)}
+.mk-l{position:absolute;left:58px;top:5px;white-space:nowrap;padding:8px 12px 9px;border-radius:11px;background:var(--tile);box-shadow:0 4px 14px rgba(26,29,24,.16);font:700 14px/1.1 var(--body);color:var(--ink)}
+.mk-l small{display:block;margin-top:4px;font:600 12px/1 var(--body);color:var(--ink-soft)}
+
 .ftr{margin-top:clamp(72px,8vw,120px);border-top:1px solid var(--line)}
 .ftr-in{width:var(--wrap);margin-inline:auto;display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:28px 40px;padding:44px 0 30px}
 .ftr h4{margin:0 0 14px;font:700 12px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
@@ -415,6 +442,7 @@ body.notes [data-note]{outline:2px dashed var(--honey);outline-offset:-2px}
   .fq-list{grid-column:1/-1}
   .k1{grid-column:1/-1;grid-row:auto}
   .k2{grid-column:1/7}.k3{grid-column:7/13}.k4{grid-column:1/7}.k5{grid-column:7/13}
+  .k6{grid-column:1/7;min-height:400px}.k7{grid-column:7/13;min-height:400px}
   .ftr-in{grid-template-columns:1fr 1fr}
 }
 @media (max-width:1100px){
@@ -489,6 +517,11 @@ body.notes [data-note]{outline:2px dashed var(--honey);outline-offset:-2px}
   .kv{font-size:21px}
   .k4 .kv{font-size:17px}
   .k2 .arr,.k3 .arr,.k4 .arr{display:none}
+  .k6{min-height:0}
+  .k6 .adr{margin-top:18px}
+  .k6-act .btn{flex:1 1 auto}
+  .k7{min-height:340px}
+  .mk-l{font-size:13.5px}
   .ftr-in{grid-template-columns:1fr;gap:26px}
   .mbar{display:flex}
   .nt-panel{top:auto;height:56vh;bottom:10px}
