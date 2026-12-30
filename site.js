@@ -255,7 +255,8 @@ $$('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
 var built=false;
 /* карта в контактах. Библиотека грузится, когда блок подходит к экрану, до этого стоит кнопка на Яндекс Карты */
 var mbox=$('#map-box');
-if(mbox){
+/* с диска (file:) сервер карт плитки не отдает, там остается кнопка на Яндекс Карты */
+if(mbox&&location.protocol!=='file:'){
   var mtile=mbox.parentNode, mstarted=false;
   var mload=function(){
     if(mstarted)return;mstarted=true;
