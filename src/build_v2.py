@@ -15,7 +15,7 @@ from build import wall_svg, wood_svg, turnkey_svg, rings_svg, nb, STOP  # noqa: 
 
 SRC = os.path.join(HERE, 'v2')
 POSTS_DIR = os.path.join(HERE, 'posts')
-OUT = os.path.join(ROOT, 'Сайт_вер 2_от 30_12_26')
+OUT = os.path.join(ROOT, 'Сайт_вер 2_от 31_12_26')
 DOMAIN = 'https://srubmaster.example'  # заменить на настоящий домен перед запуском
 DEPLOY = '--deploy' in sys.argv
 if '--out' in sys.argv: OUT = os.path.abspath(sys.argv[sys.argv.index('--out') + 1])
@@ -60,8 +60,81 @@ def plans_svg():
     return ''.join(o)
 
 
+def compare_svg(p=''):
+    """Бревна и профилированный брус рядом, вид с торца."""
+    o = ['<svg class="draw draw-cmp" viewBox="0 0 300 212" aria-hidden="true"><defs>']
+    x0, w, H, h = 178, 92, 46, 6
+    teeth = [(x0 + 16, x0 + 30), (x0 + 62, x0 + 76)]
+    def beam(y0):
+        d = [f'M{x0+4} {y0}']
+        for a, b in teeth:
+            d += [f'L{a} {y0}', f'L{a+2} {y0-h}', f'L{b-2} {y0-h}', f'L{b} {y0}']
+        d += [f'L{x0+w-4} {y0}', f'L{x0+w} {y0+4}', f'L{x0+w} {y0+H-4}', f'L{x0+w-4} {y0+H}']
+        for a, b in reversed(teeth):
+            d += [f'L{b} {y0+H}', f'L{b-2} {y0+H-h}', f'L{a+2} {y0+H-h}', f'L{a} {y0+H}']
+        d += [f'L{x0+4} {y0+H}', f'L{x0} {y0+H-4}', f'L{x0} {y0+4}', 'Z']
+        return ''.join(d)
+    ys = [40, 88, 136]
+    for k, y in enumerate(ys):
+        o.append(f'<clipPath id="{p}cb{k}"><path d="{beam(y)}"/></clipPath>')
+    o.append('</defs>')
+    for k, cy in enumerate([160, 108, 56]):  # бревна снизу вверх, верхнее ложится на нижнее
+        cx = 82 + (k - 1) * 3
+        o.append(f'<circle class="cm-b" cx="{cx}" cy="{cy}" r="30"/>')
+        o.append('<g class="cm-r">' + ''.join(f'<circle cx="{cx+2}" cy="{cy-1}" r="{r}"/>' for r in range(6, 28, 5)) + '</g>')
+        o.append(f'<circle class="cm-p" cx="{cx+2}" cy="{cy-1}" r="1.8"/>')
+    for k, y in enumerate(ys):
+        cx, cy = x0 + w / 2 + (k - 1) * 7, y + 23 + (k % 2) * 3
+        o.append(f'<path class="cm-b" d="{beam(y)}"/>')
+        o.append(f'<g clip-path="url(#{p}cb{k})" class="cm-r">' + ''.join(f'<circle cx="{cx:.1f}" cy="{cy}" r="{r}"/>' for r in range(7, 80, 8)) + '</g>')
+    o.append('<text x="82" y="208" text-anchor="middle">БРЕВНО</text><text x="224" y="208" text-anchor="middle">БРУС</text></svg>')
+    return ''.join(o)
+
+
+def found_svg(p=''):
+    """Сруб бани на винтовых сваях, грунт и граница промерзания."""
+    o = ['<svg class="draw draw-fnd" viewBox="-14 0 348 214" aria-hidden="true"><defs>'
+         f'<pattern id="{p}gh" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="fd-h" x1="0" y1="0" x2="0" y2="9"/></pattern></defs>']
+    o.append(f'<rect x="-10" y="120" width="340" height="88" fill="url(#{p}gh)"/>')
+    o.append('<line class="fd-gnd" x1="-10" y1="120" x2="330" y2="120"/>')
+    o.append('<line class="fd-fr" x1="-10" y1="168" x2="330" y2="168"/><text x="330" y="161" text-anchor="end">ПРОМЕРЗАНИЕ</text>')
+    for x in (66, 150, 234):
+        o.append(f'<rect class="fd-pile" x="{x-3}" y="108" width="6" height="88"/><path class="fd-pile" d="M{x-3} 196L{x} 206L{x+3} 196Z"/>')
+        o.append(f'<path class="fd-bl" d="M{x-13} 186q13 -7 26 0M{x-13} 195q13 -7 26 0"/><rect class="fd-cap" x="{x-9}" y="105" width="18" height="4" rx="1"/>')
+    o.append('<rect class="fd-pile" x="44" y="94" width="212" height="11" rx="2"/><line class="fd-wp" x1="44" y1="92.5" x2="256" y2="92.5"/>')
+    for k in range(4):  # венцы
+        y = 79.5 - k * 11.5
+        o.append(f'<rect class="tk-l" x="52" y="{y:.1f}" width="196" height="11" rx="5.5"/>')
+        for cx in (46, 254):
+            o.append(f'<circle class="tk-e" cx="{cx}" cy="{y+5.5:.1f}" r="5.5"/><circle class="tk-c" cx="{cx}" cy="{y+5.5:.1f}" r="1.4"/>')
+    o.append('</svg>')
+    return ''.join(o)
+
+
+def shrink_svg(p=''):
+    """Стена сруба с окном в обсаде и зазором под усадку."""
+    o = ['<svg class="draw draw-shr" viewBox="0 0 300 214" aria-hidden="true"><defs>'
+         f'<pattern id="{p}sg" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="sh-gh" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>']
+    for x in (70, 150, 230):
+        o.append(f'<path class="sh-ar" d="M{x} 6V25M{x-5} 20L{x} 26L{x+5} 20"/>')
+    for k in range(7):
+        y = 34 + k * 21
+        parts = [(28, 118), (182, 272)] if 2 <= k <= 4 else [(28, 272)]
+        for a, b in parts:
+            o.append(f'<rect class="sh-l" x="{a}" y="{y}" width="{b-a}" height="19" rx="{9.5 if (a, b) == (28, 272) else 4}"/>')
+        for cx in (28, 272):
+            o.append(f'<circle class="sh-e" cx="{cx}" cy="{y+9.5}" r="9.5"/><circle class="sh-c" cx="{cx}" cy="{y+9.5}" r="1.6"/>')
+    o.append(f'<rect class="sh-gap" x="121" y="78" width="58" height="14"/><rect x="121" y="78" width="58" height="14" fill="url(#{p}sg)"/>')
+    o.append('<rect class="sh-fr" x="121" y="93" width="58" height="44"/><rect class="sh-gl" x="128" y="100" width="44" height="30"/>'
+             '<line class="sh-gl" x1="150" y1="100" x2="150" y2="130"/>')
+    o.append('<rect class="sh-gap" x="96" y="194" width="10" height="10" rx="2"/><text x="112" y="203">ЗАЗОР ПОД УСАДКУ</text></svg>')
+    return ''.join(o)
+
+
 DRAWS = {'wall': (lambda: wall_svg(pid()), 'forest'), 'turnkey': (lambda: turnkey_svg(pid()), 'forest'),
-         'wood': (lambda: wood_svg(pid()), 'sand'), 'rings': (rings_svg, 'sand'), 'plans': (plans_svg, 'paper')}
+         'wood': (lambda: wood_svg(pid()), 'sand'), 'rings': (rings_svg, 'sand'), 'plans': (plans_svg, 'paper'),
+         'compare': (lambda: compare_svg(pid()), 'sand'), 'found': (lambda: found_svg(pid()), 'forest'),
+         'shrink': (lambda: shrink_svg(pid()), 'paper')}
 try:
     from PIL import Image, ImageOps
 except Exception:
