@@ -271,7 +271,7 @@ if(mbox&&location.protocol!=='file:'){
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>'}).addTo(map);
     L.marker([lat,lon],{interactive:false,keyboard:false,icon:L.divIcon({className:'mk',iconSize:[48,48],iconAnchor:[24,58],
       html:'<span class="mk-pin">'+(logo?logo.outerHTML:'')+'</span><span class="mk-l">СрубМастер<small>производство</small></span>'})}).addTo(map);
-    map.panBy([Math.min(90,mbox.clientWidth*.14),0],{animate:false});
+    map.panBy([Math.round(Math.min(90,mbox.clientWidth*.14)),0],{animate:false});
     map.once('zoomstart dragstart',function(){goal('map_use')});
     mtile.classList.add('is-map');SM.map=map;
   };
